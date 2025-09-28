@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head>
+  <meta charset="utf-8"/>
+  <title>Sign Document</title>
+  <link rel="stylesheet" href="/static/css/app.css"/>
+  <script src="/static/js/signature_pad.min.js"></script>
+</head>
+<body>
+  <h1>Sign Document</h1>
+  <canvas id="c" width="500" height="150" style="border:1px solid #ccc"></canvas><br/>
+  <button onclick="clearPad()">Clear</button>
+  <div><input id="typed" placeholder="Type your name"></div>
+  <button onclick="submitSig()">Submit</button>
+  <script>
+    const pad = new SignaturePad(document.getElementById('c'));
+    function clearPad(){ pad.clear(); }
+    async function submitSig(){
+      const typed = document.getElementById('typed').value;
+      const img = pad.isEmpty() ? null : pad.toDataURL();
+      const payload = {signature_image: img, typed_name: typed, use_pades: false};
+      // You must inject token via server-side or query param for this static template
+    }
+  </script>
+</body></html>

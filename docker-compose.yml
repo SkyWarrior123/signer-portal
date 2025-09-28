@@ -1,0 +1,57 @@
+version: "3.9"
+services:
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports: ["8000:8000"]
+    env_file: .env
+    volumes:
+      - ./app:/app
+      - ./storage:/app/storage
+    depends_on: [postgres, redis, keycloak]
+
+  worker:
+    build: .
+    command: celery -A app.workers.celery_app worker --loglevel=INFO
+    env_file: .env
+    volumes:
+      - ./app:/app
+      - ./storage:/app/storage
+    depends_on: [postgres, redis]
+
+  beat:
+    build: .
+    command: celery -A app.workers.celery_app beat --loglevel=INFO -s /tmp/celerybeat-schedule
+    env_file: .env
+    volumes:
+      - ./app:/app
+      - ./storage:/app/storage
+    depends_on: [worker, redis]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: signerdb
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    ports: ["5433:5432"]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:21.1.1
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: dev-mem
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY: edge
+    command: ["start-dev","--http-port=8080"]
+    ports: ["8081:8080"]
+
+volumes:
+  postgres_data:

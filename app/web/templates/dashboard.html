@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head>
+  <meta charset="utf-8"/>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/static/css/app.css"/>
+</head>
+<body>
+  <h1>Signing Tasks</h1>
+  <div><button onclick="load()">Refresh</button></div>
+  <div id="list"></div>
+  <script>
+    async function load(){
+      const r = await fetch('/api/tasks'); const items = await r.json();
+      const el = document.getElementById('list'); el.innerHTML='';
+      items.forEach(t=>{
+        const d=document.createElement('div'); d.className='task';
+        d.textContent = `Task #${t.id} | ${t.mediation_mode} | ${t.signature_mode} | ${t.status}`;
+        el.appendChild(d);
+      })
+    }
+    load();
+  </script>
+</body></html>
